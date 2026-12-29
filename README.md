@@ -1,6 +1,10 @@
 # StaticLiteCMS
 
-**Русский** | [English](README-en.md) | [Español](README-es.md) | [中文](README-zh.md)
+A lightweight open-source CMS (MIT license) for static websites: edit HTML pages, PHP files, styles and scripts right in the browser, with visual on-page text editing and a top control bar. No installation, no database, no Composer and no build step — just a folder of files.
+
+Continue reading in: [Русский](README.md) | [English](README-en.md) | [Español](README-es.md) | [中文](README-zh.md)
+
+---
 
 Лёгкая CMS с открытым исходным кодом (лицензия MIT) для статических сайтов: редактирование HTML-страниц, PHP-файлов, стилей и скриптов прямо в браузере, визуальное редактирование текста на странице с верхней панелью управления. Без установки, без базы данных, без Composer и сборки — просто папка с файлами.
 
