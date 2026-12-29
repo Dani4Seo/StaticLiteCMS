@@ -1125,6 +1125,8 @@ svg { display: block; }
 .passport__field { margin-bottom: 0; }
 .passport__field--full { grid-column: 1 / -1; }
 .passport__req { color: var(--danger); }
+.passport__field > label { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.passport__var { font: 11px/1.4 var(--font-mono); font-weight: 400; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
 .passport__source-panel { margin-bottom: 14px; }
 .passport__source-row { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
 .passport__source-field { flex: 1 1 320px; min-width: 0; }
@@ -1278,6 +1280,7 @@ svg { display: block; }
 .about-hero__text p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; max-width: 56ch; }
 .about-list { margin: 0; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
 .about-list li::marker { color: var(--accent); }
+.about-list code { font-family: var(--font-mono); font-size: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
 .about-text { margin: 0 0 14px; font-size: 13px; line-height: 1.55; color: var(--muted); }
 .about-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .about-author__name { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }

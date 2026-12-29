@@ -67,6 +67,7 @@
     key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M17 6l2 2M14 9l2 2"/>',
     shield: '<path d="M12 3l7 3v6c0 4.2-2.8 7.4-7 9-4.2-1.6-7-4.8-7-9V6z"/><path d="M9 12l2.2 2.2L15 10.5"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.1"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 1 1 4 2.3c-.9.5-1.4 1-1.4 1.9M12 17.2v.1"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     edit: '<path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/>',
     rename: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h7M7 14h4"/>',
@@ -947,6 +948,7 @@
             '<a class="nav__item" data-nav="journal" href="#/journal">' + icon('list', 18) + '<span>Журнал</span></a>' +
             '<a class="nav__item" data-nav="trash" href="#/trash">' + icon('trash', 18) + '<span>Корзина</span><span class="nav__badge" id="nav-trash-count"></span></a>' +
             '<a class="nav__item" data-nav="settings" href="#/settings">' + icon('sliders', 18) + '<span>Настройки</span></a>' +
+            '<a class="nav__item" data-nav="help" href="#/help">' + icon('help', 18) + '<span>Справка</span></a>' +
             '<a class="nav__item" data-nav="about" href="#/about">' + icon('info', 18) + '<span>О проекте</span></a>' +
           '</nav>' +
           '<div class="sidebar__spacer"></div>' +
@@ -1025,6 +1027,7 @@
     if (parts[0] === 'journal') return { name: 'journal', tab: parts[1] === 'errors' ? 'errors' : 'actions' };
     if (parts[0] === 'trash') return { name: 'trash' };
     if (parts[0] === 'settings') return { name: 'settings' };
+    if (parts[0] === 'help') return { name: 'help' };
     if (parts[0] === 'about') return { name: 'about' };
     return { name: 'overview' };
   }
@@ -1091,6 +1094,7 @@
     else if (route.name === 'journal') loadJournal(route.tab || 'actions', token);
     else if (route.name === 'trash') loadTrash(token);
     else if (route.name === 'settings') renderSettings();
+    else if (route.name === 'help') renderHelpPage();
     else if (route.name === 'about') renderAboutPage();
   }
 
@@ -2058,12 +2062,12 @@
       id: 'requisites', title: 'Реквизиты', fields: [
         { key: 'inn', label: 'ИНН', mono: true },
         { key: 'ogrn', label: 'ОГРН', mono: true },
-        { key: 'address', label: 'Адрес', full: true }
+        { key: 'address', label: 'Адрес' }
       ]
     },
     {
       id: 'form', title: 'Заявки с формы', fields: [
-        { key: 'form_email', label: 'Получатели заявок', full: true, hint: 'Один или несколько email через запятую или точку с запятой.' },
+        { key: 'form_email', label: 'Получатели заявок', hint: 'Один или несколько email через запятую или точку с запятой.' },
         { key: 'form_from', label: 'Отправитель писем' },
         { key: 'form_min_seconds', label: 'Мин. время заполнения, сек', type: 'number' },
         { key: 'rate_limit_max', label: 'Лимит заявок за окно', type: 'number' },
@@ -2096,7 +2100,9 @@
     const typeAttr = f.type === 'number' ? 'number' : 'text';
     const cls = 'input' + (f.mono ? ' input--mono' : '');
     return '<div class="field passport__field' + (f.full ? ' passport__field--full' : '') + '">' +
-      '<label for="pp-' + f.key + '">' + esc(t(f.label)) + (f.required ? ' <span class="passport__req">*</span>' : '') + '</label>' +
+      '<label for="pp-' + f.key + '">' + esc(t(f.label)) + (f.required ? ' <span class="passport__req">*</span>' : '') +
+        ' <code class="passport__var" title="' + esc(t('Переменная для общих блоков')) + '">{{' + esc(f.key) + '}}</code>' +
+      '</label>' +
       '<input id="pp-' + f.key + '" name="' + esc(f.key) + '" class="' + cls + '" type="' + typeAttr + '"' +
         (f.type === 'number' ? ' min="0" step="1"' : '') +
         ' value="' + esc(value == null ? '' : String(value)) + '"' +
@@ -2272,11 +2278,9 @@
     const integrationFiles = [];
     if (data.integrations && data.integrations.contacts) integrationFiles.push('contacts.php');
     if (data.integrations && data.integrations.send) integrationFiles.push('send.php');
-    const integrationNotice = integrationFiles.length > 1
-      ? '<div class="alert alert--good" style="margin-bottom:14px">' + icon('check', 16) + '<span>' + esc(t('Изменения сразу подтягиваются на сайт через contacts.php и send.php — пересборка не нужна.')) + '</span></div>'
-      : (integrationFiles.length === 1
-        ? '<div class="alert alert--good" style="margin-bottom:14px">' + icon('check', 16) + '<span>' + esc(t('Изменения сразу подтягиваются на сайт через {file} — пересборка не нужна.', { file: integrationFiles[0] })) + '</span></div>'
-        : '');
+    const integrationNotice = integrationFiles.length
+      ? '<div class="alert alert--good" style="margin-bottom:14px">' + icon('check', 16) + '<span>' + esc(t('Изменения сразу подтягиваются на сайт через {file}.', { file: integrationFiles[0] })) + '</span></div>'
+      : '';
     const saveLabel = data.exists ? t('Сохранить') : t('Создать и сохранить');
 
     main.innerHTML =
@@ -4653,6 +4657,92 @@
     });
   }
 
+  /* ---------- help ---------- */
+
+  function renderHelpPage() {
+    const main = document.getElementById('main');
+    if (!main) return;
+    main.innerHTML =
+      '<div class="page page--narrow">' +
+        '<div class="page__head">' +
+          '<div>' +
+            '<h1 class="page__title">Справка</h1>' +
+            '<p class="page__sub">Краткое руководство по разделам панели и работе с файлами сайта.</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="settings-grid">' +
+          '<div class="dash-col">' +
+            '<section class="panel">' +
+              '<div class="panel__head"><h2 class="panel__title">Начало работы</h2></div>' +
+              '<div class="panel__pad"><ul class="about-list">' +
+                '<li>Панель редактирует обычные файлы сайта в его корне - база данных и сборка не нужны.</li>' +
+                '<li>Раздел «Обзор» показывает состояние файлов сайта и быстрые действия.</li>' +
+                '<li>Визуальный редактор позволяет менять текст прямо на странице сайта.</li>' +
+                '<li>Перед каждым сохранением предыдущая версия файла попадает в историю.</li>' +
+              '</ul></div>' +
+            '</section>' +
+            '<section class="panel">' +
+              '<div class="panel__head"><h2 class="panel__title">Файлы и редактор</h2></div>' +
+              '<div class="panel__pad"><ul class="about-list">' +
+                '<li>В разделе «Файлы» можно создавать, загружать, переименовывать, перемещать и копировать файлы и папки.</li>' +
+                '<li>Удалённые файлы и папки попадают в «Корзину», откуда их можно восстановить.</li>' +
+                '<li>Редактор кода поддерживает подсветку синтаксиса, поиск и переход к строке.</li>' +
+                '<li>Перед сохранением изменённый файл проверяется на синтаксические ошибки.</li>' +
+                '<li>Черновик несохранённых изменений сохраняется автоматически.</li>' +
+                '<li><code>Ctrl+S</code> - сохранить файл, <code>Ctrl+G</code> - перейти к строке.</li>' +
+              '</ul></div>' +
+            '</section>' +
+            '<section class="panel">' +
+              '<div class="panel__head"><h2 class="panel__title">Паспорт сайта и переменные</h2></div>' +
+              '<div class="panel__pad"><ul class="about-list">' +
+                '<li>«Паспорт сайта» хранит контакты, реквизиты и настройки в файле данных <code>config.php</code>.</li>' +
+                '<li>Рядом с названием поля показана его переменная, например <code>{{name}}</code>, <code>{{phone}}</code>, <code>{{email}}</code>.</li>' +
+                '<li>Эти переменные можно вставлять в HTML общих блоков - значения подставляются при применении блока.</li>' +
+                '<li>Свои переменные (кнопка «Добавить переменную») вставляются в шаблоны как <code>{{promo_text}}</code>.</li>' +
+                '<li>Изменения паспорта сразу подтягиваются на сайт через <code>contacts.php</code> и <code>send.php</code>.</li>' +
+              '</ul></div>' +
+            '</section>' +
+          '</div>' +
+          '<div class="dash-col">' +
+            '<section class="panel">' +
+              '<div class="panel__head"><h2 class="panel__title">Общие блоки</h2></div>' +
+              '<div class="panel__pad"><ul class="about-list">' +
+                '<li>Повторяющиеся элементы сайта - шапку, подвал, баннер - можно вынести в общий блок.</li>' +
+                '<li>«Найти общие блоки» сканирует страницы и находит одинаковые фрагменты.</li>' +
+                '<li>Блок хранится в одном месте и размечается в HTML страниц невидимыми маркерами.</li>' +
+                '<li>«Сохранить и применить» обновляет все размеченные страницы и подставляет переменные паспорта.</li>' +
+              '</ul></div>' +
+            '</section>' +
+            '<section class="panel">' +
+              '<div class="panel__head"><h2 class="panel__title">Проверки и порядок</h2></div>' +
+              '<div class="panel__pad"><ul class="about-list">' +
+                '<li>«Битые ссылки» ищут нерабочие ссылки и якоря по всем страницам.</li>' +
+                '<li>«Аудит страниц» проверяет title, description, H1, alt, canonical, Open Graph, sitemap и якоря.</li>' +
+                '<li>«Редиректы» управляют правилами 301/302 в <code>.htaccess</code>.</li>' +
+                '<li>«Журнал» показывает действия пользователя и ошибки PHP.</li>' +
+                '<li>«Поиск и замена» меняет текст сразу по всем текстовым файлам сайта.</li>' +
+              '</ul></div>' +
+            '</section>' +
+            '<section class="panel">' +
+              '<div class="panel__head"><h2 class="panel__title">Настройки и доступ</h2></div>' +
+              '<div class="panel__pad"><ul class="about-list">' +
+                '<li>В «Настройках» меняются пароль, язык интерфейса и тема оформления.</li>' +
+                '<li>История версий хранит от 3 до 50 копий каждого файла.</li>' +
+                '<li>Вход в панель действует 4 часа без активности, после смены пароля сессия обновляется.</li>' +
+              '</ul>' +
+              '<div class="about-actions" style="margin-top:14px">' +
+                '<a class="btn btn--ghost btn--sm" href="#/passport">' + icon('passport', 15) + '<span>Паспорт сайта</span></a>' +
+                '<a class="btn btn--ghost btn--sm" href="#/blocks">' + icon('copy', 15) + '<span>Общие блоки</span></a>' +
+                '<a class="btn btn--ghost btn--sm" href="#/settings">' + icon('sliders', 15) + '<span>Настройки</span></a>' +
+              '</div>' +
+              '</div>' +
+            '</section>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    localizeTree(main);
+  }
+
   /* ---------- about ---------- */
 
   function renderAboutPage() {
@@ -4695,7 +4785,7 @@
                 '<li>Один администратор; пароль хранится только в виде хеша</li>' +
                 '<li>Защита от подбора пароля, CSRF-токены и безопасные сессии</li>' +
                 '<li>Служебные каталоги закрыты от прямого доступа</li>' +
-                '<li>Рекомендуется работать по HTTPS и делать резервные копии сайта</li>' +
+                '<li>Рекомендуется работать по HTTPS и делать резервные копии</li>' +
               '</ul></div>' +
             '</section>' +
           '</div>' +
@@ -4709,13 +4799,14 @@
                 '<div class="info-row"><span class="info-row__k">Базовый путь</span><span class="info-row__v is-mono">' + esc(state.site.base) + '</span></div>' +
                 '<div class="info-row"><span class="info-row__k">Лимит загрузки</span><span class="info-row__v">' + esc(fmtBytes(state.site.maxUploadBytes || 0)) + '</span></div>' +
               '</div>' +
-              '<div class="free-note">' + icon('shield', 17) + '<span><b>Полностью бесплатно.</b> StaticLiteCMS распространяется бесплатно под свободной лицензией MIT — без подписок и скрытых ограничений.</span></div>' +
+              '<div class="free-note">' + icon('shield', 17) + '<span><b>Полностью бесплатно.</b> StaticLiteCMS распространяется бесплатно под свободной лицензией MIT — без подписок и ограничений.</span></div>' +
             '</section>' +
             '<section class="panel">' +
               '<div class="panel__head"><h2 class="panel__title">Документация</h2></div>' +
               '<div class="panel__pad">' +
                 '<p class="about-text">Подробное описание установки, возможностей и настроек сервера — в файле README.md в папке панели.</p>' +
                 '<div class="about-actions">' +
+                  '<a class="btn btn--ghost btn--sm" href="#/help">' + icon('help', 15) + '<span>Справка</span></a>' +
                   '<a class="btn btn--ghost btn--sm" href="#/settings">' + icon('sliders', 15) + '<span>Настройки</span></a>' +
                   '<a class="btn btn--ghost btn--sm" href="#/files">' + icon('file', 15) + '<span>Файлы сайта</span></a>' +
                 '</div>' +
@@ -4776,6 +4867,13 @@
                 '</form>' +
               '</div>' +
             '</section>' +
+            '<section class="panel">' +
+              '<div class="panel__head"><h2 class="panel__title">Сессия</h2></div>' +
+              '<div class="panel__pad">' +
+                '<p class="modal__text" style="font-size:13px">Вход действует 4 часа без активности. После смены пароля сессия обновляется автоматически.</p>' +
+                '<button class="btn btn--ghost" type="button" data-action="logout">' + icon('logout', 15) + '<span>Выйти из панели</span></button>' +
+              '</div>' +
+            '</section>' +
           '</div>' +
           '<div class="dash-col">' +
             '<section class="panel">' +
@@ -4799,14 +4897,7 @@
                 '<div class="info-row"><span class="info-row__k">Базовый путь</span><span class="info-row__v is-mono">' + esc(state.site.base) + '</span></div>' +
                 '<div class="info-row"><span class="info-row__k">Лимит загрузки</span><span class="info-row__v">' + esc(fmtBytes(state.site.maxUploadBytes || 0)) + '</span></div>' +
               '</div>' +
-              '<div class="free-note">' + icon('shield', 17) + '<span><b>Полностью бесплатно.</b> StaticLiteCMS распространяется бесплатно под свободной лицензией MIT — без подписок и скрытых ограничений.</span></div>' +
-            '</section>' +
-            '<section class="panel">' +
-              '<div class="panel__head"><h2 class="panel__title">Сессия</h2></div>' +
-              '<div class="panel__pad">' +
-                '<p class="modal__text" style="font-size:13px">Вход действует 4 часа без активности. После смены пароля сессия обновляется автоматически.</p>' +
-                '<button class="btn btn--ghost" type="button" data-action="logout">' + icon('logout', 15) + '<span>Выйти из панели</span></button>' +
-              '</div>' +
+              '<div class="free-note">' + icon('shield', 17) + '<span><b>Полностью бесплатно.</b> StaticLiteCMS распространяется бесплатно под свободной лицензией MIT — без подписок и ограничений.</span></div>' +
             '</section>' +
           '</div>' +
         '</div>' +
