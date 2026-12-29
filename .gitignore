@@ -1,0 +1,22 @@
+# runtime data inside the panel
+/storage/*
+!/storage/.htaccess
+!/storage/index.html
+/storage/**/*.lock
+/storage/**/*.log
+
+# admin password file created in the site root
+.slc-auth.php
+
+# temporary files and logs
+*.tmp-*
+*.log
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
